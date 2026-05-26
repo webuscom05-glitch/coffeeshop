@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UMBER — Specialty Coffee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Libre+Baskerville:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --cream: #F5EFE0;
+    --parchment: #EDE4CC;
+    --ink: #1A1208;
+    --espresso: #2C1A0E;
+    --roast: #5C3317;
+    --caramel: #C4832A;
+    --gold: #D4A843;
+    --mist: #8C7B6B;
+    --fog: #B5A898;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background: var(--caramel);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
+    mix-blend-mode: multiply;
+  }
+
+  .cursor-ring {
+    position: fixed;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--caramel);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+    opacity: 0.6;
+  }
+
+  body:hover .cursor { opacity: 1; }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.035;
+    pointer-events: none;
+    z-index: 9990;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 56px;
+    mix-blend-mode: multiply;
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--espresso);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--mist);
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--espresso); }
+
+  .nav-cta {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: 1px solid var(--roast);
+    padding: 10px 24px;
+    color: var(--roast);
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+
+  .nav-cta:hover {
+    background: var(--roast);
+    color: var(--cream);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 120px 56px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(72px, 8vw, 120px);
+    font-weight: 300;
+    line-height: 0.9;
+    color: var(--espresso);
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.5s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--roast);
+  }
+
+  .hero-sub {
+    font-size: 11px;
+    line-height: 1.9;
+    color: var(--mist);
+    max-width: 340px;
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.7s forwards;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.9s forwards;
+  }
+
+  .btn-primary {
+    background: var(--espresso);
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 18px 40px;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--caramel);
+    transform: translateX(-100%);
+    transition: transform 0.4s ease;
+  }
+
+  .btn-primary:hover::before { transform: translateX(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .btn-link {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mist);
+    text-decoration: none;
+    border-bottom: 1px solid var(--fog);
+    padding-bottom: 2px;
+    transition: all 0.3s;
+  }
+
+  .btn-link:hover {
+    color: var(--espresso);
+    border-color: var(--espresso);
+  }
+
+  .hero-right {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-img-wrap {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    animation: fadeIn 1.4s ease 0.2s forwards;
+  }
+
+  .hero-img-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, var(--cream) 0%, transparent 30%);
+  }
+
+  .hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: sepia(20%) contrast(1.05);
+  }
+
+  /* Floating stat cards */
+  .stat-card {
+    position: absolute;
+    background: var(--espresso);
+    color: var(--cream);
+    padding: 24px 32px;
+    opacity: 0;
+    animation: slideIn 0.8s ease forwards;
+  }
+
+  .stat-card:nth-child(2) {
+    bottom: 120px;
+    left: -80px;
+    animation-delay: 1.2s;
+  }
+
+  .stat-card:nth-child(3) {
+    top: 140px;
+    right: 60px;
+    background: var(--caramel);
+    animation-delay: 1.4s;
+  }
+
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    display: block;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-top: 6px;
+    display: block;
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    background: var(--espresso);
+    padding: 18px 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 25s linear infinite;
+  }
+
+  .marquee-item {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--parchment);
+    padding: 0 48px;
+    white-space: nowrap;
+    opacity: 0.6;
+  }
+
+  .marquee-item span {
+    color: var(--gold);
+    margin: 0 16px;
+  }
+
+  /* ABOUT */
+  .about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: 140px 56px;
+    position: relative;
+  }
+
+  .about::before {
+    content: '';
+    position: absolute;
+    left: 56px;
+    top: 80px;
+    width: 1px;
+    height: calc(100% - 160px);
+    background: var(--parchment);
+  }
+
+  .about-left {
+    padding-right: 80px;
+  }
+
+  .section-label {
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--caramel);
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(42px, 4vw, 64px);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--espresso);
+    margin-bottom: 32px;
+  }
+
+  .section-title em { font-style: italic; color: var(--roast); }
+
+  .about-text {
+    font-size: 11px;
+    line-height: 2;
+    color: var(--mist);
+    margin-bottom: 24px;
+  }
+
+  .about-right {
+    padding-left: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 48px;
+  }
+
+  .pillar {
+    border-left: 2px solid var(--parchment);
+    padding-left: 28px;
+    transition: border-color 0.3s;
+  }
+
+  .pillar:hover { border-color: var(--caramel); }
+
+  .pillar-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: var(--caramel);
+    margin-bottom: 10px;
+  }
+
+  .pillar-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--espresso);
+    margin-bottom: 10px;
+  }
+
+  .pillar-text {
+    font-size: 10px;
+    line-height: 1.9;
+    color: var(--mist);
+  }
+
+  /* MENU */
+  .menu {
+    background: var(--espresso);
+    padding: 140px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .menu::before {
+    content: 'MENU';
+    position: absolute;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 240px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.03);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: 0.1em;
+  }
+
+  .menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 80px;
+  }
+
+  .menu .section-label { color: var(--gold); }
+  .menu .section-label::before { background: var(--gold); }
+  .menu .section-title { color: var(--cream); }
+
+  .menu-filter {
+    display: flex;
+    gap: 8px;
+  }
+
+  .filter-btn {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 8px 20px;
+    background: none;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.4);
+    cursor: none;
+    transition: all 0.3s;
+  }
+
+  .filter-btn.active, .filter-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .menu-item {
+    background: rgba(255,255,255,0.03);
+    padding: 40px;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+  }
+
+  .menu-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(196,131,42,0.08), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .menu-item:hover { transform: translateY(-4px); border-color: rgba(212,168,67,0.3); }
+  .menu-item:hover::before { opacity: 1; }
+
+  .item-icon {
+    font-size: 28px;
+    margin-bottom: 20px;
+    display: block;
+    filter: grayscale(0.3);
+  }
+
+  .item-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--cream);
+    margin-bottom: 10px;
+  }
+
+  .item-desc {
+    font-size: 10px;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 24px;
+  }
+
+  .item-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .item-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    color: var(--gold);
+  }
+
+  .item-tag {
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.3);
+  }
+
+  /* ORIGIN */
+  .origin {
+    padding: 140px 56px;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 100px;
+    align-items: center;
+  }
+
+  .origin-map {
+    position: relative;
+    aspect-ratio: 4/3;
+    background: var(--parchment);
+    overflow: hidden;
+  }
+
+  .origin-map svg {
+    width: 100%;
+    height: 100%;
+    opacity: 0.15;
+  }
+
+  .origin-pins {
+    position: absolute;
+    inset: 0;
+  }
+
+  .pin {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: none;
+  }
+
+  .pin-dot {
+    width: 10px;
+    height: 10px;
+    background: var(--caramel);
+    border-radius: 50%;
+    position: relative;
+  }
+
+  .pin-dot::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border: 1px solid var(--caramel);
+    border-radius: 50%;
+    opacity: 0.4;
+    animation: pulse 2s ease infinite;
+  }
+
+  .pin-label {
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--roast);
+    margin-top: 8px;
+    white-space: nowrap;
+    background: var(--parchment);
+    padding: 2px 8px;
+  }
+
+  .origin-right .section-title { margin-bottom: 24px; }
+
+  .origin-list {
+    list-style: none;
+    margin-top: 40px;
+  }
+
+  .origin-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--parchment);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--mist);
+  }
+
+  .origin-list li:first-child { border-top: 1px solid var(--parchment); }
+
+  .origin-list .country {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    color: var(--espresso);
+    min-width: 100px;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    background: var(--parchment);
+    padding: 120px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .testimonials::after {
+    content: '"';
+    position: absolute;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 400px;
+    color: rgba(44,26,14,0.06);
+    top: -60px;
+    left: 30px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    margin-top: 70px;
+  }
+
+  .testi-card {
+    background: var(--cream);
+    padding: 48px 40px;
+    position: relative;
+    transition: transform 0.3s ease;
+  }
+
+  .testi-card:hover { transform: translateY(-6px); }
+
+  .testi-stars {
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin-bottom: 24px;
+  }
+
+  .testi-text {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 14px;
+    font-style: italic;
+    line-height: 1.9;
+    color: var(--espresso);
+    margin-bottom: 32px;
+  }
+
+  .testi-author {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .testi-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--parchment);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: var(--roast);
+    flex-shrink: 0;
+  }
+
+  .testi-name {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--espresso);
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .testi-role {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--fog);
+  }
+
+  /* CTA */
+  .cta-section {
+    background: var(--roast);
+    padding: 140px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(212,168,67,0.12) 0%, transparent 70%);
+  }
+
+  .cta-section .section-label { justify-content: center; }
+  .cta-section .section-label::before { display: none; }
+  .cta-section .section-label { color: var(--gold); margin-bottom: 16px; }
+
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 6vw, 96px);
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.05;
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  .cta-title em { font-style: italic; color: var(--gold); }
+
+  .cta-sub {
+    font-size: 11px;
+    line-height: 2;
+    color: rgba(245,239,224,0.5);
+    margin-bottom: 56px;
+    position: relative;
+  }
+
+  .cta-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    position: relative;
+  }
+
+  .btn-gold {
+    background: var(--gold);
+    color: var(--espresso);
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 20px 48px;
+    text-decoration: none;
+    font-family: 'DM Mono', monospace;
+    transition: all 0.3s;
+  }
+
+  .btn-gold:hover { background: var(--cream); }
+
+  .btn-outline-light {
+    border: 1px solid rgba(245,239,224,0.3);
+    color: rgba(245,239,224,0.7);
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 20px 48px;
+    text-decoration: none;
+    font-family: 'DM Mono', monospace;
+    transition: all 0.3s;
+  }
+
+  .btn-outline-light:hover { border-color: var(--cream); color: var(--cream); }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    padding: 80px 56px 40px;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 60px;
+    padding-bottom: 60px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .footer-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--cream);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+
+  .footer-tagline {
+    font-size: 10px;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.3);
+    max-width: 220px;
+    margin-bottom: 28px;
+  }
+
+  .footer-social {
+    display: flex;
+    gap: 16px;
+  }
+
+  .social-link {
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    transition: all 0.3s;
+  }
+
+  .social-link:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .footer-col h4 {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+  }
+
+  .footer-col ul { list-style: none; }
+
+  .footer-col ul li {
+    margin-bottom: 12px;
+  }
+
+  .footer-col ul li a {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    text-decoration: none;
+    transition: color 0.3s;
+    letter-spacing: 0.05em;
+  }
+
+  .footer-col ul li a:hover { color: var(--cream); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-copy {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.2);
+    text-transform: uppercase;
+  }
+
+  /* KEYFRAMES */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.4; }
+    50% { transform: scale(1.8); opacity: 0; }
+  }
+
+  /* Scroll animations */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Umber</div>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#origin">Origins</a></li>
+    <li><a href="#about">Story</a></li>
+    <li><a href="#">Locations</a></li>
+  </ul>
+  <a href="#" class="nav-cta">Order Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Est. 2009 · Single Origin Specialty Coffee</p>
+    <h1 class="hero-title">The Art<br>of <em>Slow</em><br>Coffee</h1>
+    <p class="hero-sub">
+      We source rare micro-lot beans from elevation farms across Ethiopia, Colombia, and Yemen — 
+      roasted in small batches to honor every note the bean was born with.
+    </p>
+    <div class="hero-actions">
+      <a href="#menu" class="btn-primary"><span>Explore Menu</span></a>
+      <a href="#origin" class="btn-link">Our Origins</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-img-wrap">
+      <img class="hero-img" 
+           src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1200&q=80" 
+           alt="Premium coffee being poured"
+           onerror="this.parentElement.style.background='linear-gradient(135deg, #C4832A22, #2C1A0E)'">
+
+      <div class="stat-card">
+        <span class="stat-num">23+</span>
+        <span class="stat-label">Origin Farms</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-num">94°</span>
+        <span class="stat-label">Perfect Brew Temp</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Single Origin Espresso<span>✦</span></span>
+    <span class="marquee-item">Cold Brew Reserve<span>✦</span></span>
+    <span class="marquee-item">Ethiopian Yirgacheffe<span>✦</span></span>
+    <span class="marquee-item">Specialty Pourover<span>✦</span></span>
+    <span class="marquee-item">Seasonal Blends<span>✦</span></span>
+    <span class="marquee-item">Direct Trade Beans<span>✦</span></span>
+    <span class="marquee-item">Artisan Pastries<span>✦</span></span>
+    <span class="marquee-item">Single Origin Espresso<span>✦</span></span>
+    <span class="marquee-item">Cold Brew Reserve<span>✦</span></span>
+    <span class="marquee-item">Ethiopian Yirgacheffe<span>✦</span></span>
+    <span class="marquee-item">Specialty Pourover<span>✦</span></span>
+    <span class="marquee-item">Seasonal Blends<span>✦</span></span>
+    <span class="marquee-item">Direct Trade Beans<span>✦</span></span>
+    <span class="marquee-item">Artisan Pastries<span>✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-left reveal">
+    <p class="section-label">Our Philosophy</p>
+    <h2 class="section-title">Coffee is a<br><em>conversation</em><br>with the land</h2>
+    <p class="about-text">
+      At Umber, we believe exceptional coffee begins long before the grinder. 
+      It starts with a handshake at 1,800 metres, with farmers who tend their 
+      trees like family — because they are.
+    </p>
+    <p class="about-text">
+      Every cup tells the story of a specific hillside, a particular harvest, 
+      a unique set of hands. We're just the translators.
+    </p>
+  </div>
+
+  <div class="about-right">
+    <div class="pillar reveal reveal-delay-1">
+      <div class="pillar-num">01</div>
+      <div class="pillar-title">Direct Sourcing</div>
+      <p class="pillar-text">We visit every farm we work with. No brokers, no intermediaries — just direct relationships that ensure fairness and traceability.</p>
+    </div>
+    <div class="pillar reveal reveal-delay-2">
+      <div class="pillar-num">02</div>
+      <div class="pillar-title">Small-Batch Roasting</div>
+      <p class="pillar-text">Our 12kg roaster lets us dial in each origin individually, preserving the character that industrial roasters sacrifice for consistency.</p>
+    </div>
+    <div class="pillar reveal reveal-delay-3">
+      <div class="pillar-num">03</div>
+      <div class="pillar-title">Precision Brewing</div>
+      <p class="pillar-text">Every variable — temperature, grind, timing, ratio — is calibrated per bean. Because great coffee is repeatable craft, not luck.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu" id="menu">
+  <div class="menu-header reveal">
+    <div>
+      <p class="section-label">What We Brew</p>
+      <h2 class="section-title">The Menu</h2>
+    </div>
+    <div class="menu-filter">
+      <button class="filter-btn active">All</button>
+      <button class="filter-btn">Espresso</button>
+      <button class="filter-btn">Filter</button>
+      <button class="filter-btn">Cold</button>
+    </div>
+  </div>
+
+  <div class="menu-grid">
+    <div class="menu-item reveal">
+      <span class="item-icon">☕</span>
+      <div class="item-name">Signature Espresso</div>
+      <p class="item-desc">A bold, syrupy shot from our house blend — notes of dark chocolate, dried cherry, and a lingering walnut finish.</p>
+      <div class="item-footer">
+        <span class="item-price">₹280</span>
+        <span class="item-tag">House Blend</span>
+      </div>
+    </div>
+
+    <div class="menu-item reveal reveal-delay-1">
+      <span class="item-icon">🍵</span>
+      <div class="item-name">Ethiopian Pourover</div>
+      <p class="item-desc">Bright and floral. Yirgacheffe beans brewed slow through a Hario V60 — bergamot, jasmine, lemon zest.</p>
+      <div class="item-footer">
+        <span class="item-price">₹380</span>
+        <span class="item-tag">Single Origin</span>
+      </div>
+    </div>
+
+    <div class="menu-item reveal reveal-delay-2">
+      <span class="item-icon">🧊</span>
+      <div class="item-name">Cold Brew Reserve</div>
+      <p class="item-desc">18-hour slow steeped in filtered water. Deep, rich, and naturally sweet with notes of bourbon and cocoa.</p>
+      <div class="item-footer">
+        <span class="item-price">₹340</span>
+        <span class="item-tag">Seasonal</span>
+      </div>
+    </div>
+
+    <div class="menu-item reveal">
+      <span class="item-icon">🥛</span>
+      <div class="item-name">Cortado</div>
+      <p class="item-desc">Equal parts espresso and silky steamed milk. Short, balanced, and deeply satisfying for the discerning palate.</p>
+      <div class="item-footer">
+        <span class="item-price">₹310</span>
+        <span class="item-tag">Espresso</span>
+      </div>
+    </div>
+
+    <div class="menu-item reveal reveal-delay-1">
+      <span class="item-icon">✨</span>
+      <div class="item-name">Aeropress Flight</div>
+      <p class="item-desc">Three small cups — three origins, three techniques. A tasting journey through our current roster of micro-lots.</p>
+      <div class="item-footer">
+        <span class="item-price">₹520</span>
+        <span class="item-tag">Tasting</span>
+      </div>
+    </div>
+
+    <div class="menu-item reveal reveal-delay-2">
+      <span class="item-icon">🫖</span>
+      <div class="item-name">Nitro Cold Brew</div>
+      <p class="item-desc">Nitrogen-infused cold brew poured slow from the tap — creamy, cascading, and utterly mesmerising to watch.</p>
+      <div class="item-footer">
+        <span class="item-price">₹420</span>
+        <span class="item-tag">Cold</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORIGIN -->
+<section class="origin" id="origin">
+  <div class="origin-map reveal">
+    <!-- SVG world map outline (simplified) -->
+    <svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+      <path d="M150,200 Q200,180 250,200 Q280,220 260,250 Q240,280 200,270 Q160,260 150,230 Z" fill="var(--roast)"/>
+      <path d="M400,120 Q440,100 480,120 Q510,140 500,180 Q490,220 450,230 Q410,240 390,200 Q370,160 400,120 Z" fill="var(--roast)"/>
+      <path d="M520,140 Q560,120 600,140 Q630,160 620,200 Q610,240 570,250 Q530,260 510,220 Q490,180 520,140 Z" fill="var(--roast)"/>
+      <path d="M680,200 Q720,180 760,200 Q790,220 780,260 Q770,300 730,310 Q690,320 670,280 Q650,240 680,200 Z" fill="var(--roast)"/>
+      <path d="M800,100 Q840,80 880,100 Q910,120 900,160 Q890,200 850,210 Q810,220 790,180 Q770,140 800,100 Z" fill="var(--roast)"/>
+    </svg>
+
+    <div class="origin-pins">
+      <div class="pin" style="top: 42%; left: 51%">
+        <div class="pin-dot"></div>
+        <div class="pin-label">Ethiopia</div>
+      </div>
+      <div class="pin" style="top: 35%; left: 28%">
+        <div class="pin-dot"></div>
+        <div class="pin-label">Colombia</div>
+      </div>
+      <div class="pin" style="top: 40%; left: 65%">
+        <div class="pin-dot"></div>
+        <div class="pin-label">Yemen</div>
+      </div>
+      <div class="pin" style="top: 55%; left: 76%">
+        <div class="pin-dot"></div>
+        <div class="pin-label">Sumatra</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="origin-right reveal">
+    <p class="section-label">Where It Begins</p>
+    <h2 class="section-title">Four<br><em>Continents,</em><br>One Cup</h2>
+    <p class="about-text">Each origin brings something unrepeatable — soil, altitude, microclimate, culture. We travel to find the extraordinary.</p>
+
+    <ul class="origin-list">
+      <li>
+        <span class="country">Ethiopia</span>
+        <span>Yirgacheffe · 1,900m · Floral & bright</span>
+      </li>
+      <li>
+        <span class="country">Colombia</span>
+        <span>Huila · 1,750m · Caramel & fruit</span>
+      </li>
+      <li>
+        <span class="country">Yemen</span>
+        <span>Haraaz · 2,100m · Earthy & complex</span>
+      </li>
+      <li>
+        <span class="country">Sumatra</span>
+        <span>Mandheling · 1,400m · Full body & spice</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <p class="section-label reveal">What People Say</p>
+  <h2 class="section-title reveal">The Umber<br><em>Experience</em></h2>
+
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"The Ethiopian pourover changed everything I thought I knew about coffee. It tastes like drinking a garden at sunrise."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">A</div>
+        <div>
+          <span class="testi-name">Anjali Mehta</span>
+          <span class="testi-role">Food Writer, Mumbai</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card reveal reveal-delay-1">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"I've been to specialty cafés across Tokyo and Vienna. Umber holds its own — exceptional sourcing, even better hospitality."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">R</div>
+        <div>
+          <span class="testi-name">Rohan Kapoor</span>
+          <span class="testi-role">Architect, Bangalore</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card reveal reveal-delay-2">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"The tasting flight is a revelation. Every cup is its own world. I come back every weekend just for this ritual."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">S</div>
+        <div>
+          <span class="testi-name">Simran Bose</span>
+          <span class="testi-role">Creative Director, Delhi</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <p class="section-label reveal">Begin Your Ritual</p>
+  <h2 class="cta-title reveal">Come for coffee.<br>Stay for <em>everything.</em></h2>
+  <p class="cta-sub reveal">Open Monday–Friday 7am–8pm · Weekends 8am–9pm<br>Connaught Place, New Delhi · Koramangala, Bangalore · Bandra, Mumbai</p>
+  <div class="cta-buttons reveal">
+    <a href="#" class="btn-gold">Find a Location</a>
+    <a href="#" class="btn-outline-light">Order Beans Online</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">UMBER</div>
+      <p class="footer-tagline">Specialty coffee roasted with intention, brewed with precision.</p>
+      <div class="footer-social">
+        <a href="#" class="social-link">ig</a>
+        <a href="#" class="social-link">fb</a>
+        <a href="#" class="social-link">tw</a>
+        <a href="#" class="social-link">yt</a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>Menu</h4>
+      <ul>
+        <li><a href="#">Espresso Bar</a></li>
+        <li><a href="#">Filter Coffee</a></li>
+        <li><a href="#">Cold Brew</a></li>
+        <li><a href="#">Tasting Flights</a></li>
+        <li><a href="#">Food Menu</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">Whole Beans</a></li>
+        <li><a href="#">Subscriptions</a></li>
+        <li><a href="#">Brew Equipment</a></li>
+        <li><a href="#">Gift Cards</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Farm Partners</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2026 Umber Coffee Co. All rights reserved.</span>
+    <span class="footer-copy">Roasted with love · Served with care</span>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '16px';
+      cursor.style.height = '16px';
+      ring.style.width = '56px';
+      ring.style.height = '56px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '10px';
+      cursor.style.height = '10px';
+      ring.style.width = '36px';
+      ring.style.height = '36px';
+    });
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Menu filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // Nav scroll effect
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      nav.style.background = 'rgba(245,239,224,0.92)';
+      nav.style.backdropFilter = 'blur(12px)';
+      nav.style.borderBottom = '1px solid rgba(44,26,14,0.08)';
+    } else {
+      nav.style.background = 'transparent';
+      nav.style.backdropFilter = 'none';
+      nav.style.borderBottom = 'none';
+    }
+  });
+</script>
+
+</body>
+</html>
